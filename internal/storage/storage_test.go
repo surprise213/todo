@@ -142,3 +142,24 @@ func TestDelete(t *testing.T) {
 		})
 	}
 }
+
+func TestString(t *testing.T) {
+	testTable := []struct {
+		name   string
+		result string
+	}{
+		{
+			"вывод",
+			"[ ] 1. Golang",
+		},
+	}
+	for _, testCase := range testTable {
+		t.Run(testCase.name, func(t *testing.T) {
+			s := Task{1, "Golang", false}
+			result := s.String()
+			if result != "[ ] 1. Golang" {
+				t.Fatalf("вывод работает некоректно")
+			}
+		})
+	}
+}

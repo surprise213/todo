@@ -106,6 +106,9 @@ func TestMarkDone(t *testing.T) {
 			if !errors.Is(err, testCase.err) {
 				t.Fatalf("err = %v, ожидалась %v", err, testCase.err)
 			}
+			if !s.tasks[testCase.id].Done {
+				t.Errorf("статус не изменен, tasks=%d", len(s.tasks))
+			}
 		})
 	}
 }
@@ -135,9 +138,13 @@ func TestDelete(t *testing.T) {
 	for _, testCase := range testTable {
 		t.Run(testCase.name, func(t *testing.T) {
 			s := &MemoryStorage{[]Task{Task{1, "Golang", false}}, 2}
+			l := len(s.tasks)
 			err := s.Delete(testCase.id)
 			if !errors.Is(err, testCase.err) {
 				t.Fatalf("err = %v, ожидалась %v", err, testCase.err)
+			}
+			if len(s.tasks) == l {
+				t.Errorf("задача не удалена, tasks=%d", len(s.tasks))
 			}
 		})
 	}
@@ -147,18 +154,25 @@ func TestString(t *testing.T) {
 	testTable := []struct {
 		name   string
 		result string
+		done   bool
 	}{
 		{
-			"вывод",
+			"вывод false",
 			"[ ] 1. Golang",
+			false,
+		},
+		{
+			"вывод true",
+			"[x] 1. Golang",
+			true,
 		},
 	}
 	for _, testCase := range testTable {
 		t.Run(testCase.name, func(t *testing.T) {
-			s := Task{1, "Golang", false}
+			s := Task{1, "Golang", testCase.done}
 			result := s.String()
-			if result != "[ ] 1. Golang" {
-				t.Fatalf("вывод работает некоректно")
+			if result != testCase.result {
+				t.Fatalf("got: %s, wants: %s", result, testCase.result)
 			}
 		})
 	}

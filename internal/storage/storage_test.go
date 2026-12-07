@@ -109,3 +109,36 @@ func TestMarkDone(t *testing.T) {
 		})
 	}
 }
+
+func TestDelete(t *testing.T) {
+	testTable := []struct {
+		name string
+		id   int
+		err  error
+	}{
+		{
+			"id 1",
+			1,
+			nil,
+		},
+		{
+			"id -321",
+			-321,
+			ErrNotFound,
+		},
+		{
+			"id 0",
+			0,
+			ErrNotFound,
+		},
+	}
+	for _, testCase := range testTable {
+		t.Run(testCase.name, func(t *testing.T) {
+			s := &MemoryStorage{[]Task{Task{1, "Golang", false}}, 2}
+			err := s.Delete(testCase.id)
+			if !errors.Is(err, testCase.err) {
+				t.Fatalf("err = %v, ожидалась %v", err, testCase.err)
+			}
+		})
+	}
+}

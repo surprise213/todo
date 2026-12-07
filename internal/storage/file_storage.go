@@ -36,6 +36,7 @@ func NewFileStorage(path string) (*FileStorage, error) {
 	fs.mem.nextID = fd.NextID
 	return fs, nil
 }
+
 func (f *FileStorage) save() error {
 	fd := fileData{
 		NextID: f.mem.nextID,

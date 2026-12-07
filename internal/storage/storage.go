@@ -25,7 +25,7 @@ func NewMemoryStorage() *MemoryStorage {
 
 func (s *MemoryStorage) Add(title string) (Task, error) {
 
-	if title == "" {
+	if title == "" || strings.TrimSpace(title) == "" {
 		return Task{}, ErrTitleEmpty
 	}
 	task := Task{

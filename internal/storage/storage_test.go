@@ -106,8 +106,8 @@ func TestMarkDone(t *testing.T) {
 			if !errors.Is(err, testCase.err) {
 				t.Fatalf("err = %v, ожидалась %v", err, testCase.err)
 			}
-			if !s.tasks[testCase.id].Done {
-				t.Errorf("статус не изменен, tasks=%d", len(s.tasks))
+			if testCase.err == nil && !s.tasks[0].Done {
+				t.Errorf("статус не изменен, Done=%v", s.tasks[0].Done)
 			}
 		})
 	}
@@ -143,8 +143,11 @@ func TestDelete(t *testing.T) {
 			if !errors.Is(err, testCase.err) {
 				t.Fatalf("err = %v, ожидалась %v", err, testCase.err)
 			}
-			if len(s.tasks) == l {
+			if testCase.err == nil && len(s.tasks) == l {
 				t.Errorf("задача не удалена, tasks=%d", len(s.tasks))
+			}
+			if testCase.err != nil && len(s.tasks) != l {
+				t.Errorf("список изменился при ошибке, tasks=%d", len(s.tasks))
 			}
 		})
 	}
